@@ -1,8 +1,11 @@
-@import 'tailwindcss';
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+/*
+ * Only our own views and JS are scanned for class names, so the build is the
+ * same on every computer and on GitHub. (Need Laravel's pagination views?
+ * Publish them into resources/views/vendor first.)
+ */
+@import 'tailwindcss' source(none);
 @source '../views';
+@source '../js';
 
 /*
  * Henna Box design tokens, copied from the old app (src/styles.css).
