@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Customer sign-in with Google (Phase 3).
+    // Google Cloud Console > APIs & Services > Credentials > OAuth client ID (Web).
+    // Authorised redirect URI: https://hennabox.shop/auth/google/callback
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+    ],
+
 ];

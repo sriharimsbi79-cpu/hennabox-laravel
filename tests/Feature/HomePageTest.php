@@ -38,7 +38,7 @@ class HomePageTest extends TestCase
 
     public function test_later_pages_show_coming_soon(): void
     {
-        foreach (['/order', '/track', '/auth', '/blog'] as $path) {
+        foreach (['/order', '/blog'] as $path) {
             $this->get($path)->assertOk()->assertSee('Coming soon');
         }
     }

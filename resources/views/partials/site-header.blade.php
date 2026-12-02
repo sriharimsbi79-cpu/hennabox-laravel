@@ -8,6 +8,9 @@
     $help = \App\Support\Catalog::whatsappUrl('Hi Henna Box! I have a question.');
     $open = \App\Support\Catalog::hourLabel(config('hennabox.store_open'));
     $close = \App\Support\Catalog::hourLabel(config('hennabox.store_close'));
+    $signedIn = auth()->check();
+    $accountUrl = $signedIn ? route('account') : route('login');
+    $accountLabel = $signedIn ? 'My account' : 'Sign in';
 @endphp
 <div x-data="{ open: false }" x-effect="document.body.style.overflow = open ? 'hidden' : ''" @keydown.escape.window="open = false">
     <header class="flex items-center justify-between gap-4 py-5">
@@ -23,9 +26,9 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="{{ url('/auth') }}"
+            <a href="{{ $accountUrl }}"
                class="hidden items-center gap-2 rounded-full border border-accent/40 bg-secondary/60 px-3.5 py-2 text-xs font-medium text-accent transition hover:border-accent hover:bg-secondary lg:flex">
-                <x-icon name="user-round" class="size-4" /> Sign in
+                <x-icon name="user-round" class="size-4" /> {{ $accountLabel }}
             </a>
             <button type="button" @click="open = true" aria-label="Open menu" :aria-expanded="open"
                     class="flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition hover:border-accent hover:text-accent">
@@ -59,9 +62,9 @@
             </nav>
 
             <div class="mt-auto border-t border-border pt-4">
-                <a href="{{ url('/auth') }}"
+                <a href="{{ $accountUrl }}"
                    class="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-primary-foreground transition hover:brightness-105">
-                    <x-icon name="user-round" class="size-4" /> Sign in
+                    <x-icon name="user-round" class="size-4" /> {{ $accountLabel }}
                 </a>
                 <p class="mt-3 text-center text-xs text-muted-foreground">Stores open daily {{ $open }} – {{ $close }}</p>
             </div>

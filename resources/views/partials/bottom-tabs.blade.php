@@ -5,7 +5,9 @@
         ['key' => 'order', 'url' => url('/order'), 'icon' => 'shopping-bag', 'label' => 'Order'],
         ['key' => 'track', 'url' => url('/track'), 'icon' => 'package-search', 'label' => 'Track'],
         ['key' => 'blog', 'url' => url('/blog'), 'icon' => 'book-open', 'label' => 'Messy Look'],
-        ['key' => 'auth', 'url' => url('/auth'), 'icon' => 'user-round', 'label' => 'Sign in'],
+        auth()->check()
+            ? ['key' => 'account', 'url' => route('account'), 'icon' => 'user-round', 'label' => 'Account']
+            : ['key' => 'account', 'url' => route('login'), 'icon' => 'user-round', 'label' => 'Sign in'],
     ];
 @endphp
 <nav aria-label="Quick links" class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">

@@ -3,8 +3,8 @@
 Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **Hostinger shared hosting**.
 The old Lovable app (`hennabox` repo) is the reference for every feature and rule.
 
-**Status:** Phase 1 done — database tables, seed data, models, admin command. The home page now reads shades, sizes and stores from the database.
-Order, track, sign-in and blog pages show "Coming soon" until their phase.
+**Status:** Phases 0, 1 and 3 done — design, home page, database, order tracking, Google sign-in and My account.
+The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase.
 
 | Part | Choice |
 | --- | --- |
@@ -18,7 +18,7 @@ Order, track, sign-in and blog pages show "Coming soon" until their phase.
 1. ~~Phase 0 — Setup~~
 2. ~~Phase 1 — Database: tables, seed data, models~~
 3. Phase 2 — Order flow: order form, price + coupon + soak schedule, ticket + WhatsApp
-4. Phase 3 — Track + accounts: track page, Google sign-in, my orders
+4. ~~Phase 3 — Track + accounts: track page, Google sign-in, my orders~~
 5. Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes
 6. Phase 5 — Razorpay payments + webhook
 7. Phase 6 — Blog, emails, SEO
@@ -40,6 +40,19 @@ Order, track, sign-in and blog pages show "Coming soon" until their phase.
 | Fixed value lists (order status, payment status, ...) | `app/Enums/` |
 | Seed data (built-in catalog, empty stock) | `database/seeders/` |
 | Make an admin login | `app/Console/Commands/MakeAdmin.php` |
+| Track page | `app/Http/Controllers/TrackController.php`, `resources/views/track.blade.php` |
+| Order status wording | `app/Support/TrackingText.php`, `resources/views/partials/order-status.blade.php` |
+| Google sign-in | `app/Http/Controllers/Auth/GoogleController.php` |
+| My account (details, my orders) | `app/Http/Controllers/AccountController.php`, `resources/views/account.blade.php` |
+| Orders remembered in this browser | `app/Support/RecentOrders.php` (encrypted cookie, last 5 orders + phone) |
+
+## Tracking and accounts
+
+- **Track:** the customer enters the order reference and the phone number used for the order. Both must match. The phone is never put in the link; after a successful lookup this browser remembers it, so `/track?ref=HB-XXXXXX` opens straight away next time. Open orders refresh every minute. Lookups are limited to 10 a minute per visitor.
+- **Sign in:** Google only, as before. The first sign-in creates the account. Orders placed in this browser are added to the account when their phone number matches.
+- **My account:** name, phone and Ladies / Gents; the current order; all orders, with "Order again".
+
+To turn on Google sign-in, in Google Cloud Console create an OAuth client ID (type "Web application") with the authorised redirect URI `https://hennabox.shop/auth/google/callback`, then put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`. Until then the sign-in page says it is not set up yet.
 
 ## Database
 

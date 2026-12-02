@@ -15,6 +15,7 @@
         request()->is('order*') => 'order',
         request()->is('track*') => 'track',
         request()->is('blog*') => 'blog',
+        request()->is('auth*', 'account*') => 'account',
         default => '',
     };
 @endphp
@@ -34,6 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Rozha+One&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="min-h-screen overflow-x-clip bg-background font-sans text-foreground antialiased">
     <div class="px-4 pb-28 sm:px-6 lg:px-8 lg:pb-20">
