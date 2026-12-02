@@ -1,0 +1,13 @@
+# Hostinger shared hosting: the whole project sits in public_html, but only
+# the public/ folder may be reachable from the web. Send every request there,
+# so .env, vendor/, storage/ and the rest can never be downloaded.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
+
+# If mod_rewrite is ever off, refuse everything rather than expose files.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+
+/*
+ * Henna Box design tokens, copied from the old app (src/styles.css).
+ * The palette is taken from the hero artwork: milk-cream paper, henna gold,
+ * maroon and the leaf green of fresh henna. --background matches the
+ * artwork's own background so the illustration melts into the page.
+ *
+ * Rule: every colour in a view comes from these tokens (bg-primary,
+ * text-accent, ...). Never a hard-coded hex in a template; the only
+ * exception is a shade swatch, whose colour comes from the database.
+ */
+
+@theme inline {
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+    --radius-3xl: calc(var(--radius) + 12px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-arch-1: var(--arch-1);
+    --color-arch-2: var(--arch-2);
+    --color-leaf: var(--leaf);
+    --color-leaf-deep: var(--leaf-deep);
+    --color-whatsapp: var(--whatsapp);
+    --color-whatsapp-foreground: var(--whatsapp-foreground);
+
+    --font-display: 'Rozha One', Georgia, serif;
+    --font-sans: 'Jost', system-ui, sans-serif;
+}
+
+:root {
+    --radius: 1rem;
+    --background: oklch(0.985 0.0138 88.7);
+    --foreground: oklch(0.2 0.05 355);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.2 0.05 355);
+    --primary: oklch(0.82 0.17 75);
+    --primary-foreground: oklch(0.2 0.05 355);
+    --secondary: oklch(0.955 0.0177 92.7);
+    --secondary-foreground: oklch(0.2 0.05 355);
+    --muted: oklch(0.955 0.0177 92.7);
+    --muted-foreground: oklch(0.47 0.05 355);
+    --accent: oklch(0.5 0.2 360);
+    --accent-foreground: oklch(0.98 0.02 85);
+    --destructive: oklch(0.53 0.21 25);
+    --destructive-foreground: oklch(0.98 0 0);
+    --border: oklch(0.892 0.023 78.2);
+    --input: oklch(0.892 0.023 78.2);
+    --ring: oklch(0.5 0.2 360);
+    --arch-1: oklch(0.6 0.22 360);
+    --arch-2: oklch(0.33 0.13 355);
+    --leaf: oklch(0.668 0.1563 132.6);
+    --leaf-deep: oklch(0.454 0.1141 136.3);
+    --whatsapp: oklch(0.72 0.19 150);
+    --whatsapp-foreground: oklch(1 0 0);
+}
+
+@layer base {
+    * {
+        border-color: var(--color-border);
+    }
+
+    body {
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
