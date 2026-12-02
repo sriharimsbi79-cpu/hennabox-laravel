@@ -16,11 +16,11 @@ class SeoAndErrorsTest extends TestCase
         $this->get('/robots.txt')->assertOk()
             ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
             ->assertSee("Disallow: /admin\nDisallow: /account", false)
-            ->assertSee('Sitemap: http://localhost/sitemap.xml', false);
+            ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
 
         $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=utf-8')->getContent();
         $this->assertNotFalse(simplexml_load_string($xml));
-        foreach (['http://localhost', 'http://localhost/order', 'http://localhost/track', 'http://localhost/blog'] as $url) {
+        foreach ([url('/'), url('/order'), url('/track'), url('/blog')] as $url) {
             $this->assertStringContainsString("<loc>{$url}</loc>", $xml);
         }
         $this->assertStringNotContainsString('/admin', $xml);
@@ -29,8 +29,8 @@ class SeoAndErrorsTest extends TestCase
     public function test_home_page_has_share_preview_and_store_data(): void
     {
         $html = $this->get('/')->assertOk()
-            ->assertSee('<link rel="canonical" href="http://localhost">', false)
-            ->assertSee('<meta property="og:image" content="http://localhost/images/og-image.jpg">', false)
+            ->assertSee('<link rel="canonical" href="'.url('/').'">', false)
+            ->assertSee('<meta property="og:image" content="'.url('/images/og-image.jpg').'">', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
             ->getContent();
 
