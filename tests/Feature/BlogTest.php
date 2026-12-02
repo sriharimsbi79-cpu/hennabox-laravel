@@ -23,7 +23,7 @@ class BlogTest extends TestCase
         parent::tearDown();
     }
 
-    private function post(string $file, string $text): void
+    private function writePost(string $file, string $text): void
     {
         file_put_contents($this->dir.'/'.$file, $text);
     }
@@ -35,12 +35,12 @@ class BlogTest extends TestCase
 
     public function test_posts_list_and_page(): void
     {
-        $this->post('henna-for-grey-hair.md', "---\ntitle: Henna for grey hair\ndate: 2026-11-20\ndescription: How fresh henna covers grey.\n---\n\nFresh henna **covers grey** well.\n\n## Steps\n\n- Wash\n- Apply\n\n<script>alert(1)</script>\n\n[bad](javascript:alert(1))");
-        $this->post('older-post.md', "---\ntitle: An older post\ndate: 2026-10-01\n---\n\nOld text.");
-        $this->post('secret.md', "---\ntitle: Secret draft\ndraft: true\n---\n\nHidden.");
-        $this->post('later.md', "---\ntitle: Not yet\ndate: 2099-01-01\n---\n\nLater.");
-        $this->post('Bad Name.md', "---\ntitle: Bad file name\n---\n\nX");
-        $this->post('README.md', "# How to write posts");
+        $this->writePost('henna-for-grey-hair.md', "---\ntitle: Henna for grey hair\ndate: 2026-11-20\ndescription: How fresh henna covers grey.\n---\n\nFresh henna **covers grey** well.\n\n## Steps\n\n- Wash\n- Apply\n\n<script>alert(1)</script>\n\n[bad](javascript:alert(1))");
+        $this->writePost('older-post.md', "---\ntitle: An older post\ndate: 2026-10-01\n---\n\nOld text.");
+        $this->writePost('secret.md', "---\ntitle: Secret draft\ndraft: true\n---\n\nHidden.");
+        $this->writePost('later.md', "---\ntitle: Not yet\ndate: 2099-01-01\n---\n\nLater.");
+        $this->writePost('Bad Name.md', "---\ntitle: Bad file name\n---\n\nX");
+        $this->writePost('README.md', "# How to write posts");
 
         $this->get('/blog')->assertOk()
             ->assertSeeInOrder(['Henna for grey hair', 'How fresh henna covers grey.', 'An older post'])
