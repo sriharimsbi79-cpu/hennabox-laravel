@@ -41,3 +41,17 @@ jobs:
 
       - name: Run tests
         run: php artisan test
+
+      - name: Save page previews
+        run: |
+          mkdir -p preview
+          php artisan serve --port=8000 > /dev/null 2>&1 &
+          sleep 3
+          curl -sf http://127.0.0.1:8000/ -o preview/home.html
+          curl -sf http://127.0.0.1:8000/order -o preview/order.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: page-preview
+          path: preview/
+          retention-days: 7
