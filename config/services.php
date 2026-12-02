@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    // Online payment (Phase 5). Razorpay Dashboard > Account & Settings > API Keys / Webhooks.
+    'razorpay' => [
+        'key_id' => env('RAZORPAY_KEY_ID'),
+        'key_secret' => env('RAZORPAY_KEY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+    ],
+
     // Customer sign-in with Google (Phase 3).
     // Google Cloud Console > APIs & Services > Credentials > OAuth client ID (Web).
     // Authorised redirect URI: https://hennabox.shop/auth/google/callback

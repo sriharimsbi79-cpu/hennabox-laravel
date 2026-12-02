@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('location', 60);              // main | store id
             $table->string('size_id', 30);
             $table->integer('qty')->default(0);
-            $table->unsignedInteger('low_at')->default(0); // warn when qty <= low_at
+            $table->unsignedInteger('low_at')->default(10); // warn when qty <= low_at (old app: 10)
             $table->timestamps();
 
             $table->unique(['location', 'size_id']);

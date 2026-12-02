@@ -19,8 +19,10 @@ return new class extends Migration
             $table->string('store_id', 60)->nullable(); // null = owner
             $table->timestamps();
 
+            // Deleting a store removes its staff's admin access. (Never set null:
+            // an admin with no store is the owner.)
             $table->foreign('store_id')->references('id')->on('stores')
-                ->cascadeOnUpdate()->nullOnDelete();
+                ->cascadeOnUpdate()->cascadeOnDelete();
         });
 
         Schema::create('customer_profiles', function (Blueprint $table) {

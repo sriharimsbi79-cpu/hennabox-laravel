@@ -3,7 +3,7 @@
 Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **Hostinger shared hosting**.
 The old Lovable app (`hennabox` repo) is the reference for every feature and rule.
 
-**Status:** Phases 0, 1 and 3 done — design, home page, database, order tracking, Google sign-in and My account.
+**Status:** Phases 0, 1, 3 and 4 done — design, home page, database, order tracking, Google sign-in, My account and the admin panel.
 The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase.
 
 | Part | Choice |
@@ -19,7 +19,7 @@ The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase
 2. ~~Phase 1 — Database: tables, seed data, models~~
 3. Phase 2 — Order flow: order form, price + coupon + soak schedule, ticket + WhatsApp
 4. ~~Phase 3 — Track + accounts: track page, Google sign-in, my orders~~
-5. Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes
+5. ~~Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes~~
 6. Phase 5 — Razorpay payments + webhook
 7. Phase 6 — Blog, emails, SEO
 8. Phase 7 — Tests, data move from Supabase, go-live
@@ -45,6 +45,39 @@ The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase
 | Google sign-in | `app/Http/Controllers/Auth/GoogleController.php` |
 | My account (details, my orders) | `app/Http/Controllers/AccountController.php`, `resources/views/account.blade.php` |
 | Orders remembered in this browser | `app/Support/RecentOrders.php` (encrypted cookie, last 5 orders + phone) |
+| Admin pages | `app/Http/Controllers/Admin/`, `resources/views/admin/`, layout `resources/views/components/layouts/admin.blade.php` |
+| Order status changes (soak, ready, cancel, paid, refunded) | `app/Services/OrderWorkflow.php` |
+| Stock changes (add, send, correct, use) | `app/Services/StockService.php` |
+| Admin sums, soak groups, CSV | `app/Support/AdminReports.php` |
+| Admin access (admin / owner only) | `app/Http/Middleware/EnsureAdmin.php`, `EnsureOwner.php`, `app/Support/AdminScope.php` |
+
+## Admin panel (`/admin`)
+
+Sign in at `/admin/login` with email and password. Make the first owner login on the server:
+`php artisan hennabox:admin you@example.com --name="Your name"`. After that the owner adds staff on the **Staff** page.
+
+| Page | Who | What |
+| --- | --- | --- |
+| Dashboard | all | Orders today, soak now, soaking, ready, money collected today, past collect-by, low stock, next to soak |
+| Orders | all | Search (name, phone, ref), date range, payment and status filters; Start soaking → Mark ready → Mark collected, Mark paid, Cancel |
+| Soak plan | all | Boxes to mix, grouped by time and shade, with "Start all"; what is soaking now |
+| Payments | all | Collected / counter / online / due by day, counter payments to collect, refunds to give, CSV download, Razorpay key check (owner) |
+| Box stock | all (owner changes) | Count per size at main stock and each store; add, send to a store, correct a count, warning level; history |
+| Stores, Shades, Box sizes | owner | Add, edit, open / close, hide; delete a store (archived if it has orders) |
+| Staff | owner | Who can sign in to the admin panel, owner or one store |
+
+Store staff only ever see and change their own store's orders and stock. The owner can look at all stores or pick one in the top bar.
+Dashboard, Orders and Soak plan reload every minute (not while someone is typing).
+
+Rules (as in the old app):
+
+- An order only moves forward: new → soaking → ready → collected. Active orders can be cancelled.
+- An online order that is not paid yet cannot start soaking.
+- Starting to soak uses one box of that size from the store's stock. This is never blocked; a count below zero shows "count is off".
+- Cancelling a paid order sets "refund due"; cancelling an unpaid one sets "no payment". Refunds are marked done by hand.
+- Sending boxes to a store needs enough boxes in main stock. Stock rows start "not counted yet" with a warning level of 10.
+
+"Forgot password" sends a reset link by email, so it needs `MAIL_*` set in `.env`.
 
 ## Tracking and accounts
 
@@ -65,7 +98,7 @@ Same tables and ids as the old Supabase database, so data can be copied across (
 | `box_sizes` | Small / Medium / Large: grams, price (rupees), description |
 | `coupons` | Codes (stored in capitals), flat or percent, minimum order |
 | `orders` | Every order: ref `HB-XXXXXX`, customer, shade, size, store, soak times, money, payment, status |
-| `stock` | Boxes per size at `main` stock and at each store, with a low-stock level |
+| `stock` | Boxes per size at `main` stock and at each store, with a low-stock level (default 10) |
 | `stock_moves` | Stock history: add, send, use, adjust |
 | `admins` | Which users are admins. No store = owner (all stores) |
 | `customer_profiles` | Customer name, phone, Ladies / Gents |
@@ -76,7 +109,7 @@ Payment status: `due`, `paid`, `refund_due`, `refunded`, `void`.
 
 ```sh
 php artisan migrate                      # create the tables
-php artisan db:seed                      # built-in shades, sizes, stores + empty stock (safe to run again)
+php artisan db:seed                      # built-in shades, sizes and stores (safe to run again)
 php artisan hennabox:admin you@example.com --name="Your name"            # owner login
 php artisan hennabox:admin staff@example.com --store=siva-saloon         # store admin login
 ```

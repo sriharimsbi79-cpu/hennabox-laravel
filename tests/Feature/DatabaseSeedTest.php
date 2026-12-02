@@ -13,7 +13,7 @@ class DatabaseSeedTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seed_fills_catalog_and_empty_stock(): void
+    public function test_seed_fills_catalog(): void
     {
         $this->seed();
 
@@ -24,23 +24,21 @@ class DatabaseSeedTest extends TestCase
         $this->assertSame(349, BoxSize::find('Medium')->price);
         $this->assertSame('Chilakaluripet', Store::find('siva-saloon')->town);
 
-        // main + 3 stores, 3 sizes each, all at zero
-        $this->assertSame(12, Stock::count());
-        $this->assertSame(0, (int) Stock::sum('qty'));
-        $this->assertSame(3, Stock::where('location', Stock::MAIN)->count());
+        // Stock starts "not counted yet", as in the old app.
+        $this->assertSame(0, Stock::count());
     }
 
     public function test_seed_again_keeps_admin_changes(): void
     {
         $this->seed();
         BoxSize::query()->whereKey('Medium')->update(['price' => 399]);
-        Stock::query()->where('location', Stock::MAIN)->where('size_id', 'Small')->update(['qty' => 40]);
+        Stock::create(['location' => Stock::MAIN, 'size_id' => 'Small', 'qty' => 40]);
 
         $this->seed();
 
         $this->assertSame(399, BoxSize::find('Medium')->price);
         $this->assertSame(40, Stock::where('location', Stock::MAIN)->where('size_id', 'Small')->value('qty'));
+        $this->assertSame(10, Stock::first()->fresh()->low_at);
         $this->assertSame(6, Shade::count());
-        $this->assertSame(12, Stock::count());
     }
 }
