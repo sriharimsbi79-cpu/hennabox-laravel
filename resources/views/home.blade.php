@@ -117,7 +117,7 @@
                     <h3 class="font-display text-2xl">{{ $store['name'] }}</h3>
                     <p class="mt-2 flex flex-1 items-start gap-2 text-muted-foreground">
                         <x-icon name="map-pin" class="mt-0.5 size-4 flex-none text-accent" />
-                        <span>{{ $store['address'] }}, {{ $town }} – {{ $store['pincode'] }}</span>
+                        <span>{{ $store['address'] }}, {{ $store['town'] }} – {{ $store['pincode'] }}</span>
                     </p>
                     <a href="{{ Catalog::mapsUrl($store) }}" target="_blank" rel="noopener noreferrer"
                        class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">

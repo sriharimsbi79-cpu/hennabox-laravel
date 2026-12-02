@@ -3,7 +3,7 @@
 Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **Hostinger shared hosting**.
 The old Lovable app (`hennabox` repo) is the reference for every feature and rule.
 
-**Status:** Phase 0 done — project setup, design (colours, fonts, artwork), home page.
+**Status:** Phase 1 done — database tables, seed data, models, admin command. The home page now reads shades, sizes and stores from the database.
 Order, track, sign-in and blog pages show "Coming soon" until their phase.
 
 | Part | Choice |
@@ -16,7 +16,7 @@ Order, track, sign-in and blog pages show "Coming soon" until their phase.
 ## Build plan
 
 1. ~~Phase 0 — Setup~~
-2. Phase 1 — Database: tables, seed data, models
+2. ~~Phase 1 — Database: tables, seed data, models~~
 3. Phase 2 — Order flow: order form, price + coupon + soak schedule, ticket + WhatsApp
 4. Phase 3 — Track + accounts: track page, Google sign-in, my orders
 5. Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes
@@ -35,6 +35,38 @@ Order, track, sign-in and blog pages show "Coming soon" until their phase.
 | Home page | `resources/views/home.blade.php` |
 | Icons (Lucide SVGs) | `resources/svg/`, used as `<x-icon name="house" class="size-5" />` |
 | Routes | `routes/web.php` |
+| Database tables | `database/migrations/` |
+| Models (Order, Store, Shade, BoxSize, Coupon, Stock, StockMove, Admin, CustomerProfile) | `app/Models/` |
+| Fixed value lists (order status, payment status, ...) | `app/Enums/` |
+| Seed data (built-in catalog, empty stock) | `database/seeders/` |
+| Make an admin login | `app/Console/Commands/MakeAdmin.php` |
+
+## Database
+
+Same tables and ids as the old Supabase database, so data can be copied across (Phase 7).
+
+| Table | Holds |
+| --- | --- |
+| `stores` | Pickup stores. Id is a slug (`siva-saloon`). `archived` = closed, kept for old orders |
+| `shades` | Henna colours. Id is the name (`Dark Brown`) |
+| `box_sizes` | Small / Medium / Large: grams, price (rupees), description |
+| `coupons` | Codes (stored in capitals), flat or percent, minimum order |
+| `orders` | Every order: ref `HB-XXXXXX`, customer, shade, size, store, soak times, money, payment, status |
+| `stock` | Boxes per size at `main` stock and at each store, with a low-stock level |
+| `stock_moves` | Stock history: add, send, use, adjust |
+| `admins` | Which users are admins. No store = owner (all stores) |
+| `customer_profiles` | Customer name, phone, Ladies / Gents |
+| `users` | Logins (admins with a password, customers with Google) |
+
+Order status: `new` → `soaking` → `ready` → `collected`, or `cancelled`.
+Payment status: `due`, `paid`, `refund_due`, `refunded`, `void`.
+
+```sh
+php artisan migrate                      # create the tables
+php artisan db:seed                      # built-in shades, sizes, stores + empty stock (safe to run again)
+php artisan hennabox:admin you@example.com --name="Your name"            # owner login
+php artisan hennabox:admin staff@example.com --store=siva-saloon         # store admin login
+```
 
 ## Run on your computer
 
@@ -71,6 +103,8 @@ One-time setup:
    nano .env                  # fill DB_DATABASE, DB_USERNAME, DB_PASSWORD, APP_URL
    php artisan key:generate
    php artisan migrate --force
+   php artisan db:seed --force
+   php artisan hennabox:admin you@example.com --name="Your name"
    php artisan storage:link
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```

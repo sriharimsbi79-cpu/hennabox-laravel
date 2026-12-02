@@ -2,31 +2,66 @@
 
 namespace App\Support;
 
+use App\Models\BoxSize;
+use App\Models\Shade;
+use App\Models\Store;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
 /**
  * Shades, box sizes and stores shown on the website.
  *
- * Phase 0: read from config/hennabox.php.
- * Phase 1: read active rows from the database (in sort order), falling back
- * to the config lists when the database is empty or cannot be reached.
+ * Read from the database (active rows, in sort order). If the database is
+ * empty or cannot be reached, the built-in lists in config/hennabox.php are
+ * shown instead, so the home page never breaks.
  */
 class Catalog
 {
     /** @return array<int, array{id: string, note: string, hex: string}> */
     public static function shades(): array
     {
-        return config('hennabox.shades');
+        return self::fromDatabase(
+            fn () => Shade::query()->forWebsite()->get()
+                ->map(fn (Shade $s) => ['id' => $s->id, 'note' => $s->note, 'hex' => $s->hex])->all(),
+            config('hennabox.shades'),
+        );
     }
 
     /** @return array<int, array{id: string, desc: string, grams: int, price: int}> */
     public static function sizes(): array
     {
-        return config('hennabox.sizes');
+        return self::fromDatabase(
+            fn () => BoxSize::query()->forWebsite()->get()
+                ->map(fn (BoxSize $s) => ['id' => $s->id, 'desc' => (string) $s->description, 'grams' => $s->grams, 'price' => $s->price])->all(),
+            config('hennabox.sizes'),
+        );
     }
 
-    /** @return array<int, array{slug: string, name: string, address: string, pincode: string, maps_url: ?string}> */
+    /** @return array<int, array{slug: string, name: string, address: string, town: string, pincode: string, maps_url: ?string}> */
     public static function stores(): array
     {
-        return config('hennabox.stores');
+        return self::fromDatabase(
+            fn () => Store::query()->forWebsite()->get()
+                ->map(fn (Store $s) => [
+                    'slug' => $s->id, 'name' => $s->name, 'address' => $s->address,
+                    'town' => $s->town, 'pincode' => $s->pincode, 'maps_url' => $s->maps_url,
+                ])->all(),
+            array_map(fn ($s) => $s + ['town' => config('hennabox.town')], config('hennabox.stores')),
+        );
+    }
+
+    /** Rows from the database, or the fallback list when there are none or the query fails. */
+    private static function fromDatabase(callable $query, array $fallback): array
+    {
+        try {
+            $rows = $query();
+        } catch (Throwable $e) {
+            Log::warning('Catalog: database not available, showing built-in list. '.$e->getMessage());
+
+            return $fallback;
+        }
+
+        return $rows === [] ? $fallback : $rows;
     }
 
     /** Google Maps link for a store: its saved link, else a search by name and address. */
@@ -36,7 +71,8 @@ class Catalog
             return $store['maps_url'];
         }
 
-        $query = sprintf('%s, %s, %s %s', $store['name'], $store['address'], config('hennabox.town'), $store['pincode']);
+        $town = $store['town'] ?? config('hennabox.town');
+        $query = sprintf('%s, %s, %s %s', $store['name'], $store['address'], $town, $store['pincode']);
 
         return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($query);
     }
