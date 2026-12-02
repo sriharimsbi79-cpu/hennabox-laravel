@@ -8,6 +8,38 @@
     $open = Catalog::hourLabel(config('hennabox.store_open'));
     $close = Catalog::hourLabel(config('hennabox.store_close'));
     $town = config('hennabox.town');
+    $hours = sprintf('%02d:00', config('hennabox.store_open')).'-'.sprintf('%02d:00', config('hennabox.store_close'));
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => url('/').'#org',
+                'name' => 'Henna Box',
+                'url' => url('/'),
+                'logo' => asset('favicon.png'),
+                'image' => asset('images/og-image.jpg'),
+                'description' => 'Fresh henna hair colour for ladies and gents, ground every morning and boxed for takeaway.',
+                'contactPoint' => ['@type' => 'ContactPoint', 'telephone' => '+'.config('hennabox.whatsapp'), 'contactType' => 'customer service', 'areaServed' => 'IN'],
+            ],
+            ...array_map(fn ($s) => [
+                '@type' => 'Store',
+                'name' => 'Henna Box at '.$s['name'],
+                'parentOrganization' => ['@id' => url('/').'#org'],
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => $s['address'],
+                    'addressLocality' => $s['town'],
+                    'postalCode' => $s['pincode'],
+                    'addressRegion' => 'Andhra Pradesh',
+                    'addressCountry' => 'IN',
+                ],
+                'openingHours' => 'Mo-Su '.$hours,
+                'hasMap' => Catalog::mapsUrl($s),
+                'priceRange' => Catalog::rupees(min(array_column($sizes, 'price'))).' – '.Catalog::rupees(max(array_column($sizes, 'price'))),
+            ], $stores),
+        ],
+    ];
     $facts = [count($shades).' shades', 'Ladies & Gents', "Pickup {$open} – {$close}", count($stores).' stores'];
     $steps = [
         ['icon' => 'palette', 'title' => 'Choose', 'text' => 'Pick Ladies or Gents, your shade, a box size and the store nearest you.'],
@@ -17,6 +49,11 @@
 @endphp
 
 <x-layouts.site>
+    @push('head')
+        {{-- Google: who we are, where the stores are, when they open. --}}
+        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    @endpush
+
     {{-- Hero --}}
     <section class="grid items-center gap-8 pb-12 pt-3 sm:pb-16 sm:pt-4 md:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)]">
         <div>

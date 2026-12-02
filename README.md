@@ -3,8 +3,8 @@
 Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **Hostinger shared hosting**.
 The old Lovable app (`hennabox` repo) is the reference for every feature and rule.
 
-**Status:** Phases 0, 1, 3 and 4 done — design, home page, database, order tracking, Google sign-in, My account and the admin panel.
-The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase.
+**Status:** Phases 0, 1, 3, 4 and 6 done — design, home page, database, order tracking, Google sign-in, My account, admin panel, blog, emails, SEO and error pages.
+The order page (Phase 2) shows "Coming soon" until its phase.
 
 | Part | Choice |
 | --- | --- |
@@ -21,7 +21,7 @@ The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase
 4. ~~Phase 3 — Track + accounts: track page, Google sign-in, my orders~~
 5. ~~Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes~~
 6. Phase 5 — Razorpay payments + webhook
-7. Phase 6 — Blog, emails, SEO
+7. ~~Phase 6 — Blog, emails, SEO~~
 8. Phase 7 — Tests, data move from Supabase, go-live
 
 ## Where things are
@@ -49,6 +49,10 @@ The order page (Phase 2) and blog (Phase 6) show "Coming soon" until their phase
 | Order status changes (soak, ready, cancel, paid, refunded) | `app/Services/OrderWorkflow.php` |
 | Stock changes (add, send, correct, use) | `app/Services/StockService.php` |
 | Admin sums, soak groups, CSV | `app/Support/AdminReports.php` |
+| Blog | `app/Support/Blog.php`, `resources/blog/`, `resources/views/blog/` |
+| Emails | `app/Mail/`, `app/Services/OrderMailer.php`, `resources/views/mail/` |
+| Sitemap, robots.txt | `app/Http/Controllers/SeoController.php` |
+| Error pages | `resources/views/errors/` |
 | Admin access (admin / owner only) | `app/Http/Middleware/EnsureAdmin.php`, `EnsureOwner.php`, `app/Support/AdminScope.php` |
 
 ## Admin panel (`/admin`)
@@ -78,6 +82,17 @@ Rules (as in the old app):
 - Sending boxes to a store needs enough boxes in main stock. Stock rows start "not counted yet" with a warning level of 10.
 
 "Forgot password" sends a reset link by email, so it needs `MAIL_*` set in `.env`.
+
+## Blog, emails, SEO
+
+- **Blog (Messy Look):** each post is a Markdown file in `resources/blog/`. How to write one: `resources/blog/README.md`. No posts yet, like the old site.
+- **Emails** (new — the old site sent none except password emails):
+  - "Ready to collect" when the store marks an order ready.
+  - "Order received" — the order page (Phase 2) sends it.
+  - Admin "set a new password".
+  Only signed-in customers have an email address; guest orders get none (their ticket is on WhatsApp). Emails wait in a queue and the scheduler sends them every minute, so the cron job must be set up.
+- **SEO:** every page has a title, description, share preview (`public/images/og-image.jpg`) and canonical link; the home page tells Google about the stores and opening hours; `/sitemap.xml` and `/robots.txt` are built from `APP_URL`. Admin, account and sign-in pages are not indexed.
+- **Error pages:** `resources/views/errors/` — 404, 500, page expired, too many tries, maintenance. They work even when the database is down.
 
 ## Tracking and accounts
 
@@ -155,8 +170,9 @@ One-time setup:
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
 
-5. **Scheduler (from Phase 2):** hPanel → Advanced → Cron Jobs → every minute:
+5. **Scheduler (needed for emails):** hPanel → Advanced → Cron Jobs → every minute:
    `cd /home/USER/domains/hennabox.shop/public_html && php artisan schedule:run`
+6. **Email:** hPanel → Emails → create `orders@hennabox.shop`, then put its password in `.env` (`MAIL_USERNAME`, `MAIL_PASSWORD`). Check with `php artisan tinker --execute="Mail::raw('Test', fn (\$m) => \$m->to('you@example.com')->subject('Henna Box test'));"`.
 
 The `.htaccess` in the project root sends every request to `public/`, so `.env`, `vendor/` and `storage/` are never reachable from the web.
 

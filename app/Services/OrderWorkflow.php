@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
  * - Cancelling: money already paid becomes "refund due"; money not yet
  *   paid becomes "no payment". A box already soaked is not returned to stock.
  * - Counter orders are marked paid by the store; refunds are marked done by hand.
+ * - Marking ready emails a signed-in customer (new; the old app sent no emails).
  */
 class OrderWorkflow
 {
@@ -42,7 +43,7 @@ class OrderWorkflow
         'collected' => 'Marked collected.',
     ];
 
-    public function __construct(private StockService $stock) {}
+    public function __construct(private StockService $stock, private OrderMailer $mailer) {}
 
     /** Move to the next step. Returns the message to show. */
     public function advance(Order $order, ?User $by): string
@@ -60,6 +61,10 @@ class OrderWorkflow
 
             $o->update(['status' => $next]);
             $order->setRawAttributes($o->getAttributes(), true);
+
+            if ($next === OrderStatus::Ready) {
+                $this->mailer->ready($o); // signed-in customers get a "ready to collect" email
+            }
 
             return self::DONE[$next->value];
         });

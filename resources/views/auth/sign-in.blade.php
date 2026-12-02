@@ -1,4 +1,4 @@
-<x-layouts.site title="Sign in · Henna Box" description="Sign in to Henna Box with your Google account.">
+<x-layouts.site title="Sign in · Henna Box" description="Sign in to Henna Box with your Google account." noindex>
     <section class="mx-auto max-w-sm pb-16 pt-12 text-center sm:pt-20">
         <x-leaf class="mx-auto mb-3 size-10 text-leaf" />
         <p class="text-xs uppercase tracking-[0.2em] text-accent">Henna Box</p>

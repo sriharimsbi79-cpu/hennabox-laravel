@@ -8,6 +8,8 @@
     'title' => 'Henna Box · Fresh henna hair colour takeaway',
     'description' => 'Order a fresh henna hair colour box, choose your soak time and pick it up from your nearest store, 6 AM to 9 PM.',
     'whatsappDesktopOnly' => false,
+    'ogType' => 'website',
+    'noindex' => false,
 ])
 @php
     $here = match (true) {
@@ -26,10 +28,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
+    @if ($noindex)
+        <meta name="robots" content="noindex, nofollow">
+    @else
+        <link rel="canonical" href="{{ url()->current() }}">
+    @endif
+    <meta name="author" content="Henna Box">
+    <meta name="theme-color" content="#fffcf1">
+    <meta property="og:site_name" content="Henna Box">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $description }}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }}">
+    <meta name="twitter:description" content="{{ $description }}">
+    <meta name="twitter:image" content="{{ asset('images/og-image.jpg') }}">
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -14,3 +14,6 @@ Read `README.md` first: it has the build plan, the file map and the deploy steps
 - Customers can order as guests; sign-in is optional.
 - Icons: copy the Lucide SVG into `resources/svg/` and use `<x-icon name="..." />`.
 - Never commit `.env` or secrets.
+- Emails (`resources/views/mail/`) are the one place with written-out hex colours, because email programs
+  cannot read CSS variables. Keep them matching the tokens in `app.css`.
+- Error pages (`resources/views/errors/`) must not touch the database, session or sign-in.

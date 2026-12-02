@@ -29,6 +29,9 @@ return [
     'max_soak_hours' => 12,                // collect-by = soak start + 12 h
     'buffer_minutes' => 30,                // time for the store to see a new order
 
+    // Blog posts (Markdown files). See resources/blog/README.md.
+    'blog_path' => resource_path('blog'),
+
     // In-store application fee, in rupees.
     'service_fee' => 100,
 
