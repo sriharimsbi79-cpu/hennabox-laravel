@@ -12,7 +12,7 @@
         @endpush
     @endif
 
-    <div class="mx-auto max-w-[640px] pt-4">
+    <div class="mx-auto max-w-[640px] pb-16 pt-4">
         <h1 class="font-display text-4xl leading-tight md:text-5xl">Track your order</h1>
         <p class="mt-3 text-muted-foreground">Enter the reference from your order and the phone number you ordered with.</p>
 

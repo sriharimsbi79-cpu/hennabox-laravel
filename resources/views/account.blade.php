@@ -8,7 +8,7 @@
 @endphp
 
 <x-layouts.site title="My account · Henna Box" noindex>
-    <div class="mx-auto grid max-w-[640px] gap-5 pt-4">
+    <div class="mx-auto grid max-w-[640px] gap-5 pb-16 pt-4">
         <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <span class="flex size-12 items-center justify-center rounded-full bg-primary/15 text-accent">
