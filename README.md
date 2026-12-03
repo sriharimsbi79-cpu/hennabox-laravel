@@ -171,7 +171,7 @@ GitHub Actions checks this and runs the tests on every push.
 
 ## Deploy to BigRock (cPanel shared hosting)
 
-BigRock Linux hosting uses **cPanel**. Below, `USER` is your cPanel username (top right of cPanel).
+BigRock Linux hosting uses **cPanel**. Below, `USER` is your cPanel username (BigRock: `sa1792a1`; the home folder is `/home1/sa1792a1`, not `/home/...`).
 
 One-time setup:
 
@@ -208,7 +208,7 @@ One-time setup:
 
 6. **SSL:** cPanel → **SSL/TLS Status** → **Run AutoSSL**. Wait until the domain shows a green lock, then open `https://hennabox.shop`.
 7. **Scheduler (needed for emails):** cPanel → **Cron Jobs** → *Once Per Minute* (`* * * * *`), command:
-   `cd /home/USER/public_html && php artisan schedule:run >> /dev/null 2>&1`
+   `cd /home1/sa1792a1/public_html && php artisan schedule:run >> /dev/null 2>&1`
    (use the full PHP path from step 5 if plain `php` was too old).
 8. **Email:** cPanel → **Email Accounts** → create `orders@hennabox.shop`. In `.env`: `MAIL_HOST=mail.hennabox.shop`, `MAIL_PORT=465`, `MAIL_USERNAME=orders@hennabox.shop`, `MAIL_PASSWORD=...`.
    Run `php artisan config:cache`, then test with
