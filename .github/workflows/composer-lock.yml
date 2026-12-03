@@ -4,7 +4,8 @@ name: Composer lock
 # composer.lock it has to work out every package version itself, which is
 # slow, can run out of memory, and may pick versions the tests never saw.
 # This workflow writes composer.lock (for PHP 8.3, see config.platform in
-# composer.json) and commits it whenever composer.json changes.
+# composer.json) and commits it whenever composer.json changes. Scripts are
+# skipped because nothing is installed here, so artisan cannot run.
 on:
   push:
     branches: [main]
@@ -29,7 +30,7 @@ jobs:
           coverage: none
 
       - name: Write composer.lock
-        run: composer update --no-interaction --no-progress --no-install
+        run: composer update --no-interaction --no-progress --no-install --no-scripts
 
       - name: Commit composer.lock if it changed
         run: |
