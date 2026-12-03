@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,12 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z
 // For search engines.
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+
+// Order a box. Placing the order needs Google sign-in (guests' choices are kept).
+Route::get('/order', [OrderController::class, 'create'])->name('order');
+Route::post('/order', [OrderController::class, 'store'])->middleware('throttle:10,1')->name('order.store');
+Route::post('/order/coupon', [OrderController::class, 'coupon'])->middleware('throttle:20,1')->name('order.coupon');
+Route::get('/order/{ref}', [OrderController::class, 'ticket'])->middleware('auth')->name('order.ticket');
 
 // Track an order (reference + phone).
 Route::get('/track', [TrackController::class, 'show'])->name('track');
@@ -37,7 +44,6 @@ Route::middleware('auth')->group(function () {
 });
 
 // Pages still to be built (see the build plan). Each phase replaces its line.
-Route::view('/order', 'coming-soon', ['page' => 'Order a box'])->name('order');   // Phase 2
 
 /*
 |--------------------------------------------------------------------------

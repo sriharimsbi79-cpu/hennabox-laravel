@@ -11,7 +11,7 @@ Read `README.md` first: it has the build plan, the file map and the deploy steps
 - Business rules (store hours, soak window, collect-by, prices, coupons, stock) must match the old app exactly.
   The numbers live in `config/hennabox.php`; write a test for every rule you implement.
 - Prices, soak times and totals are calculated on the server. Never trust values posted by the browser.
-- Customers can order as guests; sign-in is optional.
+- Placing an order needs Google sign-in (as in the old app). Tracking an order works without signing in.
 - Icons: copy the Lucide SVG into `resources/svg/` and use `<x-icon name="..." />`.
 - Never commit `.env` or secrets.
 - Emails (`resources/views/mail/`) are the one place with written-out hex colours, because email programs

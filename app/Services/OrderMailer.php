@@ -10,9 +10,8 @@ use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
- * Emails to customers about their order. Only signed-in customers have an
- * email address (guests give a phone number), so guest orders get none; their
- * ticket goes on WhatsApp as before.
+ * Emails to customers about their order, sent to the Google address of the
+ * account that placed it. (An order with no account gets none.)
  *
  * Emails are queued and sent by the scheduler (cron, every minute), so a slow
  * or broken mail server never slows down or breaks placing or moving an order.

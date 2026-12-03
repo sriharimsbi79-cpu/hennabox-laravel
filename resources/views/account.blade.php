@@ -92,7 +92,7 @@
                                 </div>
                                 <p class="text-sm text-muted-foreground">{{ $o->shade_id }} · {{ $o->size_id }} box · {{ $o->store->name }}</p>
                                 <p class="text-xs text-muted-foreground">{{ $o->created_at->format('j M Y') }} · {{ TrackingText::status($o, $now)['title'] }}</p>
-                                <a href="{{ route('order', ['shade' => $o->shade_id, 'size' => $o->size_id, 'store' => $o->store_id]) }}"
+                                <a href="{{ route('order', ['shade' => $o->shade_id, 'size' => $o->size_id, 'store' => $o->store_id, 'again' => 1]) }}"
                                    class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
                                     <x-icon name="rotate-ccw" class="size-3.5" /> Order again
                                 </a>

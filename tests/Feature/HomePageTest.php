@@ -35,11 +35,4 @@ class HomePageTest extends TestCase
             ->assertDontSee('Ramesh Store')
             ->assertSee('Siva Saloon Shop');
     }
-
-    public function test_later_pages_show_coming_soon(): void
-    {
-        foreach (['/order'] as $path) {
-            $this->get($path)->assertOk()->assertSee('Coming soon');
-        }
-    }
 }

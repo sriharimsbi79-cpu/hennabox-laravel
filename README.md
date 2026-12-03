@@ -3,8 +3,8 @@
 Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **Hostinger shared hosting**.
 The old Lovable app (`hennabox` repo) is the reference for every feature and rule.
 
-**Status:** Phases 0, 1, 3, 4 and 6 done — design, home page, database, order tracking, Google sign-in, My account, admin panel, blog, emails, SEO and error pages.
-The order page (Phase 2) shows "Coming soon" until its phase.
+**Status:** Phases 0–4 and 6 done — design, home page, database, order page, tracking, Google sign-in, My account, admin panel, blog, emails, SEO and error pages.
+Left: Razorpay online payment (Phase 5) and going live on Hostinger (Phase 7). There is no old data to move.
 
 | Part | Choice |
 | --- | --- |
@@ -17,12 +17,12 @@ The order page (Phase 2) shows "Coming soon" until its phase.
 
 1. ~~Phase 0 — Setup~~
 2. ~~Phase 1 — Database: tables, seed data, models~~
-3. Phase 2 — Order flow: order form, price + coupon + soak schedule, ticket + WhatsApp
+3. ~~Phase 2 — Order flow: order form, price + coupon + soak schedule, ticket + WhatsApp~~
 4. ~~Phase 3 — Track + accounts: track page, Google sign-in, my orders~~
 5. ~~Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes~~
 6. Phase 5 — Razorpay payments + webhook
 7. ~~Phase 6 — Blog, emails, SEO~~
-8. Phase 7 — Tests, data move from Supabase, go-live
+8. Phase 7 — Go live on Hostinger, switch the domain (no old data to move)
 
 ## Where things are
 
@@ -83,6 +83,22 @@ Rules (as in the old app):
 
 "Forgot password" sends a reset link by email, so it needs `MAIL_*` set in `.env`.
 
+## Order page (`/order`)
+
+Four steps, as in the old app: shade (and Ladies / Gents) → box size and in-store application → pickup store and soak time → name, phone, payment and coupon.
+Placing the order needs Google sign-in, as before: a guest's choices are kept while they sign in, and the page opens again at the last step.
+The server works out the price, coupon discount, soak start, ready time and collect-by time; nothing typed in the browser is trusted.
+After ordering, the ticket page shows the reference with "Track", "WhatsApp the store" and "Copy order details".
+
+| Rule | Where |
+| --- | --- |
+| Soak start / ready / collect-by times | `app/Services/SoakSchedule.php` (tests: `tests/Feature/SoakScheduleTest.php`) |
+| Price, in-store fee, coupons | `app/Services/Pricing.php` |
+| Placing the order (checks, reference `HB-XXXXXX`, account details, email) | `app/Services/OrderPlacer.php` |
+| Page and ticket | `app/Http/Controllers/OrderController.php`, `resources/views/order/`, `resources/js/order-form.js` |
+
+"Pay online" shows "Coming soon" until the Razorpay keys are in `.env` (Phase 5).
+
 ## Blog, emails, SEO
 
 - **Blog (Messy Look):** each post is a Markdown file in `resources/blog/`. How to write one: `resources/blog/README.md`. No posts yet, like the old site.
@@ -90,7 +106,7 @@ Rules (as in the old app):
   - "Ready to collect" when the store marks an order ready.
   - "Order received" — the order page (Phase 2) sends it.
   - Admin "set a new password".
-  Only signed-in customers have an email address; guest orders get none (their ticket is on WhatsApp). Emails wait in a queue and the scheduler sends them every minute, so the cron job must be set up.
+  Every order belongs to a signed-in customer, so the email goes to their Google address. Emails wait in a queue and the scheduler sends them every minute, so the cron job must be set up.
 - **SEO:** every page has a title, description, share preview (`public/images/og-image.jpg`) and canonical link; the home page tells Google about the stores and opening hours; `/sitemap.xml` and `/robots.txt` are built from `APP_URL`. Admin, account and sign-in pages are not indexed.
 - **Error pages:** `resources/views/errors/` — 404, 500, page expired, too many tries, maintenance. They work even when the database is down.
 
