@@ -1,10 +1,10 @@
 # Henna Box (Laravel)
 
-Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **Hostinger shared hosting**.
+Takeaway fresh henna hair colour ordering website, rebuilt in **Laravel + MySQL** to run on cheap **BigRock cPanel shared hosting**.
 The old Lovable app (`hennabox` repo) is the reference for every feature and rule.
 
 **Status:** Phases 0–4 and 6 done — design, home page, database, order page, tracking, Google sign-in, My account, admin panel, blog, emails, SEO and error pages.
-Left: Razorpay online payment (Phase 5) and going live on Hostinger (Phase 7). There is no old data to move.
+Left: Razorpay online payment (Phase 5) and going live on BigRock (Phase 7). There is no old data to move.
 
 | Part | Choice |
 | --- | --- |
@@ -22,7 +22,7 @@ Left: Razorpay online payment (Phase 5) and going live on Hostinger (Phase 7). T
 5. ~~Phase 4 — Admin panel: dashboard, orders, soak plan, payments, stock, stores, shades, sizes~~
 6. Phase 5 — Razorpay payments + webhook
 7. ~~Phase 6 — Blog, emails, SEO~~
-8. Phase 7 — Go live on Hostinger, switch the domain (no old data to move)
+8. Phase 7 — Go live on BigRock, switch the domain (no old data to move)
 
 ## Where things are
 
@@ -169,20 +169,30 @@ Logins, password `demo-password`: `owner@demo.test` (owner), `siva@demo.test` (s
 Shared hosting has no Node, so the server uses the built files from the repo.
 GitHub Actions checks this and runs the tests on every push.
 
-## Deploy to Hostinger (shared plan)
+## Deploy to BigRock (cPanel shared hosting)
+
+BigRock Linux hosting uses **cPanel**. Below, `USER` is your cPanel username (top right of cPanel).
 
 One-time setup:
 
-1. **PHP:** hPanel → Advanced → PHP Configuration → choose **PHP 8.3** (or newer).
-2. **Database:** hPanel → Databases → MySQL Databases → create a database and user. Note the name, user and password.
-3. **Code:** hPanel → Advanced → **Git** → add `https://github.com/sriharimsbi79-cpu/hennabox-laravel.git`, branch `main`, folder `public_html` (must be empty). For a private repo, add the deploy key hPanel shows to GitHub → repo → Settings → Deploy keys.
-4. **SSH:** hPanel → Advanced → SSH Access → turn on, then connect and run:
+1. **Domain:** if `hennabox.shop` was bought somewhere else, point its nameservers to the two BigRock gives in the welcome email. Wait until the domain opens the BigRock default page.
+2. **PHP:** cPanel → **Select PHP Version** (or **MultiPHP Manager**) → choose **PHP 8.3** or newer for the domain.
+   Under *Extensions* make sure these are ticked: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `dom`, `ctype`, `fileinfo`, `curl`, `intl`, `bcmath`.
+3. **Database:** cPanel → **MySQL Database Wizard** → create a database and a user, give the user **All privileges**.
+   cPanel adds your username in front, so the names look like `USER_hennabox`. Note the full names and the password.
+4. **Code:** cPanel → **File Manager** → *Settings* → tick **Show Hidden Files** → open `public_html` → select everything in it and delete it (Git needs an empty folder).
+   Then cPanel → **Git Version Control** → **Create**:
+   - Clone URL: `https://github.com/sriharimsbi79-cpu/hennabox-laravel.git`
+   - Repository Path: `public_html`
+   - If the repo is private: cPanel → **SSH Access** → *Manage SSH Keys* → generate a key, copy the public key to GitHub → repo → Settings → **Deploy keys**, and use the clone URL `git@github.com:sriharimsbi79-cpu/hennabox-laravel.git` instead.
+5. **SSH:** cPanel → **SSH Access** (or **Terminal**). If it is off, ask BigRock support to turn on SSH. Then run:
 
    ```sh
-   cd domains/hennabox.shop/public_html
+   cd ~/public_html
+   php -v                     # must say 8.3 or newer. If not, see "PHP path" below.
    composer install --no-dev --optimize-autoloader
    cp .env.example .env
-   nano .env                  # fill DB_DATABASE, DB_USERNAME, DB_PASSWORD, APP_URL
+   nano .env                  # fill DB_DATABASE, DB_USERNAME, DB_PASSWORD, APP_URL, MAIL_*, GOOGLE_*
    php artisan key:generate
    php artisan migrate --force
    php artisan db:seed --force
@@ -191,23 +201,37 @@ One-time setup:
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
 
-5. **Scheduler (needed for emails):** hPanel → Advanced → Cron Jobs → every minute:
-   `cd /home/USER/domains/hennabox.shop/public_html && php artisan schedule:run`
-6. **Email:** hPanel → Emails → create `orders@hennabox.shop`, then put its password in `.env` (`MAIL_USERNAME`, `MAIL_PASSWORD`). Check with `php artisan tinker --execute="Mail::raw('Test', fn (\$m) => \$m->to('you@example.com')->subject('Henna Box test'));"`.
+   **PHP path:** on cPanel the `php` command over SSH can be an older version than the website uses.
+   If `php -v` is below 8.3, use the full path everywhere instead of `php` — one of these exists:
+   `/opt/cpanel/ea-php83/root/usr/bin/php` or `/opt/alt/php83/usr/bin/php` (check with `ls`).
+   If `composer` is not found, run `curl -sS https://getcomposer.org/installer | php` once and use `php composer.phar install ...`.
+
+6. **SSL:** cPanel → **SSL/TLS Status** → **Run AutoSSL**. Wait until the domain shows a green lock, then open `https://hennabox.shop`.
+7. **Scheduler (needed for emails):** cPanel → **Cron Jobs** → *Once Per Minute* (`* * * * *`), command:
+   `cd /home/USER/public_html && php artisan schedule:run >> /dev/null 2>&1`
+   (use the full PHP path from step 5 if plain `php` was too old).
+8. **Email:** cPanel → **Email Accounts** → create `orders@hennabox.shop`. In `.env`: `MAIL_HOST=mail.hennabox.shop`, `MAIL_PORT=465`, `MAIL_USERNAME=orders@hennabox.shop`, `MAIL_PASSWORD=...`.
+   Run `php artisan config:cache`, then test with
+   `php artisan tinker --execute="Mail::raw('Test', fn (\$m) => \$m->to('you@example.com')->subject('Henna Box test'));"`.
+9. **Google sign-in:** in Google Cloud Console add `https://hennabox.shop/auth/google/callback` as an authorised redirect URI, and put the client ID and secret in `.env`. Without this nobody can place an order.
 
 The `.htaccess` in the project root sends every request to `public/`, so `.env`, `vendor/` and `storage/` are never reachable from the web.
+Only `/.well-known/` (used by AutoSSL to renew the certificate) is left alone.
 
 Every update after that:
 
 1. Push to `main` on GitHub.
-2. hPanel → Git → **Deploy** (or turn on auto-deployment with the webhook hPanel gives).
+2. cPanel → **Git Version Control** → *Manage* → **Pull or Deploy** tab → **Update from Remote**.
 3. Over SSH, if PHP packages or the database changed:
 
    ```sh
+   cd ~/public_html
    composer install --no-dev --optimize-autoloader
    php artisan migrate --force
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
+
+   If only views or code changed, `php artisan view:cache && php artisan route:cache` is enough.
 
 ## Rules for anyone changing this code
 

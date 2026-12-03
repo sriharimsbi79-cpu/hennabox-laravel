@@ -62,7 +62,7 @@ jobs:
           path: preview/
           retention-days: 7
 
-  # Hostinger runs MySQL-compatible databases (MariaDB / MySQL), so the
+  # Shared hosting runs MySQL-compatible databases (MariaDB / MySQL), so the
   # migrations and tests also run against both, not only SQLite.
   database:
     runs-on: ubuntu-latest

@@ -1,0 +1,44 @@
+name: Composer lock
+
+# Shared hosting runs `composer install` on a small server. Without a
+# composer.lock it has to work out every package version itself, which is
+# slow, can run out of memory, and may pick versions the tests never saw.
+# This workflow writes composer.lock (for PHP 8.3, see config.platform in
+# composer.json) and commits it whenever composer.json changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - composer.json
+      - .github/workflows/composer-lock.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, intl
+          coverage: none
+
+      - name: Write composer.lock
+        run: composer update --no-interaction --no-progress --no-install
+
+      - name: Commit composer.lock if it changed
+        run: |
+          git add composer.lock
+          if git diff --cached --quiet; then
+            echo "composer.lock is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update composer.lock"
+          git push

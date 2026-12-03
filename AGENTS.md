@@ -3,7 +3,7 @@
 Laravel 13 + MySQL app that replaces the old Lovable/React app (`sriharimsbi79-cpu/hennabox`).
 Read `README.md` first: it has the build plan, the file map and the deploy steps.
 
-- Target is **Hostinger shared hosting**: PHP + MySQL only. No Node, no queue worker, no Redis on the server.
+- Target is **BigRock cPanel shared hosting**: PHP + MySQL only. No Node, no queue worker, no Redis on the server.
   Background work runs from the Laravel scheduler via a once-a-minute cron.
 - `public/build` is committed. After changing any view, CSS or JS, run `npm run build` and commit the result.
 - Every colour comes from the semantic tokens in `resources/css/app.css`; never a hard-coded hex in a view
