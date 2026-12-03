@@ -218,6 +218,18 @@ One-time setup:
 The `.htaccess` in the project root sends every request to `public/`, so `.env`, `vendor/` and `storage/` are never reachable from the web.
 Only `/.well-known/` (used by AutoSSL to renew the certificate) is left alone.
 
+### No terminal? Deploy from cPanel only (works on a phone)
+
+If cPanel **Terminal** will not open (for example on a phone browser), skip step 5 above. The repo has `.cpanel.yml` and `scripts/deploy.sh`, which do the same work when you press **Deploy HEAD Commit** in cPanel → **Git Version Control**.
+
+1. Do steps 1–4 (domain, PHP 8.3, database, clone into `public_html`).
+2. cPanel → **File Manager** → `public_html` (Show Hidden Files on) → copy `.env.example` to `.env` → **Edit** it and fill `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `APP_URL`, `MAIL_PASSWORD`, `GOOGLE_*`.
+3. Still in File Manager, open `storage/app` → **+ File** → `first-admin.txt` → edit it to two lines: your email on line 1, a password (8+ characters) on line 2. The script uses it once and deletes it.
+4. **Git Version Control** → *Manage* → **Pull or Deploy** → **Deploy HEAD Commit**.
+5. Open `storage/logs/deploy.log` in File Manager. The last line must say `Deploy finished OK`. If it says `STOP`, the line above it tells you what to fix; fix it and deploy again.
+
+The script installs the PHP packages, creates the app key (once), creates the tables, adds the starting data, makes the owner login and rebuilds the caches. The same button is the update step later.
+
 Every update after that:
 
 1. Push to `main` on GitHub.

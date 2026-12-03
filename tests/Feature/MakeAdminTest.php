@@ -34,6 +34,29 @@ class MakeAdminTest extends TestCase
         $this->assertTrue($user->admin->canSee('ramesh-store'));
     }
 
+    public function test_reads_the_password_from_a_file_without_asking(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'hb');
+        file_put_contents($file, "file-pass-123\n");
+
+        $this->artisan('hennabox:admin', ['email' => 'owner@hennabox.shop', '--password-file' => $file])
+            ->assertSuccessful();
+
+        $user = User::firstWhere('email', 'owner@hennabox.shop');
+        $this->assertTrue(Hash::check('file-pass-123', $user->password));
+        $this->assertTrue($user->admin->isOwner());
+
+        unlink($file);
+    }
+
+    public function test_refuses_a_missing_or_short_password_file(): void
+    {
+        $this->artisan('hennabox:admin', ['email' => 'owner@hennabox.shop', '--password-file' => '/no/such/file'])
+            ->assertFailed();
+
+        $this->assertNull(User::firstWhere('email', 'owner@hennabox.shop'));
+    }
+
     public function test_makes_store_admin_who_sees_only_that_store(): void
     {
         $this->artisan('hennabox:admin', ['email' => 'siva@hennabox.shop', '--store' => 'siva-saloon'])

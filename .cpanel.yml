@@ -1,0 +1,7 @@
+---
+# cPanel > Git Version Control > Manage > Deploy > "Deploy HEAD Commit"
+# runs these tasks. The script does the real work and writes its log to
+# storage/logs/deploy.log.
+deployment:
+  tasks:
+    - /bin/sh scripts/deploy.sh

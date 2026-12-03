@@ -13,10 +13,13 @@ use Illuminate\Support\Facades\Validator;
  *
  *   php artisan hennabox:admin owner@hennabox.shop --name="Srihari"
  *   php artisan hennabox:admin siva@hennabox.shop --store=siva-saloon
+ *
+ * With --password-file the password is read from that file instead of being
+ * asked for (used by scripts/deploy.sh on hosting without a terminal).
  */
 class MakeAdmin extends Command
 {
-    protected $signature = 'hennabox:admin {email} {--name= : Name shown in the admin panel} {--store= : Store id for a store admin; leave out for the owner}';
+    protected $signature = 'hennabox:admin {email} {--name= : Name shown in the admin panel} {--store= : Store id for a store admin; leave out for the owner} {--password-file= : Read the password from this file instead of asking}';
 
     protected $description = 'Create or update an admin login (owner, or a store admin with --store)';
 
@@ -39,7 +42,18 @@ class MakeAdmin extends Command
 
         $user = User::query()->firstWhere('email', $email);
 
-        if ($user === null || $this->confirm('This user exists. Set a new password?', false)) {
+        $passwordFile = $this->option('password-file');
+
+        if ($passwordFile !== null) {
+            $password = is_readable($passwordFile) ? trim((string) file_get_contents($passwordFile)) : '';
+            if (strlen($password) < 8) {
+                $this->error('The password file is missing, or the password in it is shorter than 8 characters.');
+
+                return self::FAILURE;
+            }
+            $user ??= new User(['email' => $email]);
+            $user->password = $password;
+        } elseif ($user === null || $this->confirm('This user exists. Set a new password?', false)) {
             $password = $this->secret('Password (at least 8 characters)');
             if (strlen((string) $password) < 8) {
                 $this->error('Password must be at least 8 characters.');
