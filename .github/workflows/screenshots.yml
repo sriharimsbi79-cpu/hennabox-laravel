@@ -1,0 +1,73 @@
+name: Screenshots
+
+# Run by hand (Actions → Screenshots → Run workflow). Starts the site with
+# pretend data (DemoSeeder), takes phone and desktop screenshots of every
+# page, and saves them on the "screenshots" branch and as a download.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /tmp/demo.sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, intl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          touch /tmp/demo.sqlite
+          php artisan migrate --force
+          php artisan db:seed --class=DemoSeeder --force
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Take screenshots
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/serve.log 2>&1 &
+          sleep 3
+          node scripts/screenshots.mjs
+          echo "--- laravel.log (errors) ---"
+          grep -E "ERROR|CRITICAL" storage/logs/laravel.log || echo "none"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+          retention-days: 14
+
+      - name: Save on the screenshots branch
+        run: |
+          mkdir -p /tmp/pub && cp shots/*.png /tmp/pub/
+          cd /tmp/pub
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Screenshots of ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots

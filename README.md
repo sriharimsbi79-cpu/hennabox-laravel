@@ -160,6 +160,11 @@ php artisan serve           # in another, open http://localhost:8000
 php artisan test
 ```
 
+Pretend data for trying it out (never on the live site): `php artisan db:seed --class=DemoSeeder`.
+Logins, password `demo-password`: `owner@demo.test` (owner), `siva@demo.test` (store staff), `lakshmi@demo.test` (customer: sign in at `/admin/login`, then open `/account`).
+
+**Screenshots without a computer:** GitHub → Actions → **Screenshots** → Run workflow. Phone and desktop pictures of every page land on the `screenshots` branch.
+
 **Before every commit that changes a view or CSS, run `npm run build` and commit `public/build`.**
 Shared hosting has no Node, so the server uses the built files from the repo.
 GitHub Actions checks this and runs the tests on every push.
